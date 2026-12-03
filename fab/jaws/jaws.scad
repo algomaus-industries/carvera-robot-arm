@@ -1,4 +1,4 @@
-// V-groove jaws for the SO-101 gripper: two PETG prints on the Bambu X1 that
+// V-groove jaws for the SO-101 gripper: two PLA prints on the Bambu X1 that
 // replace the arm kit's Wrist_Roll_Follower_SO101 (gripper body with the
 // fixed finger) and Moving_Jaw_SO101, plus a small TPU pad for the moving
 // finger (X1, external spool).
@@ -12,7 +12,7 @@
 // tilting better than a rigid point would. Shanks from 1/8" (3.175 mm) to
 // 6 mm fit the same V.
 //
-// Both PETG parts are TheRobotStudio's official meshes (Apache-2.0, see
+// Both PLA parts are TheRobotStudio's official meshes (Apache-2.0, see
 // models/so101/LICENSE.SO-ARM100; fetch them with models/so101/fetch_meshes.sh)
 // with new fingertips. Everything is modelled in the gripper's tool frame as
 // the sim uses it (so101_gripper.tool_frame): origin on the fixed finger's
@@ -37,7 +37,7 @@ function front_x(d) = axis_x(d) - d / 2;
 function jaw_angle(d) = A_REF - (front_x(d) - front_x(SHANK_REF)) / LEVER;
 
 XC = front_x(SHANK_REF);   // the rib's crest (moving jaw at A_REF)
-XF = XC - RIB_H;           // the moving tip's PETG face
+XF = XC - RIB_H;           // the moving tip's printed face
 
 module fixed_stock() {
   multmatrix(TOOL_FROM_FIXED) scale(1000)
@@ -73,9 +73,13 @@ module fixed_jaw() {
     translate([0, 0, BLOCK_Z0 - RAMP]) linear_extrude(TIP_Z - BLOCK_Z0 + RAMP + 1) v_section();
     // lead-in: the V's faces and the finger's face chamfered 45 deg by FUNNEL
     // at the tip, so a shank a little off the V's line slides into it
-    hull() {
-      translate([0, 0, TIP_Z - FUNNEL]) linear_extrude(0.01) v_section();
-      translate([0, 0, TIP_Z]) linear_extrude(0.01) v_section(FUNNEL);
+    // (not deeper than FUNNEL_APEX past the V's apex: a wall stays behind it)
+    intersection() {
+      hull() {
+        translate([0, 0, TIP_Z - FUNNEL]) linear_extrude(0.01) v_section();
+        translate([0, 0, TIP_Z]) linear_extrude(0.01) v_section(FUNNEL);
+      }
+      translate([-10, -50, TIP_Z - FUNNEL - 1]) cube([10 + V_DEPTH + FUNNEL_APEX, 100, FUNNEL + 3]);
     }
     hull() {
       translate([-10, -HALF_W - 1, TIP_Z - FUNNEL]) cube([10, 2 * HALF_W + 2, 0.01]);
@@ -110,12 +114,12 @@ module pad() {
   }
 }
 
-// The moving jaw's PETG part in the tool frame at A_REF. The stock finger
+// The moving jaw's PLA part in the tool frame at A_REF. The stock finger
 // goes from LEG_Z0 on; a new leg (the stock finger's section at LEG_Z0,
 // tapering to the tip's width) carries the tip, PAD_T thick and dog-legged
 // towards the fixed finger, so the open jaw reaches no further from the bit
 // than the stock one did (the carousel's seats are spaced for that).
-module moving_petg() {
+module moving_body() {
   difference() {
     union() {
       difference() {
@@ -159,34 +163,34 @@ module bit(d) {
 module gripper(d) {
   color([0.94, 0.94, 0.92]) fixed_jaw();
   at_angle(jaw_angle(d)) {
-    color([0.35, 0.6, 0.85]) moving_petg();
+    color([0.35, 0.6, 0.85]) moving_body();
     color([0.15, 0.15, 0.17]) pad();
   }
   bit(d);
 }
 
 if (part == "wrist_roll_follower_vjaw") multmatrix(FIXED_FROM_TOOL) fixed_jaw();
-else if (part == "moving_jaw_vjaw") to_jaw_mesh() moving_petg();
+else if (part == "moving_jaw_vjaw") to_jaw_mesh() moving_body();
 else if (part == "moving_jaw_pad_tpu")   // flat on the bed, rib up
   rotate([0, -90, 0]) translate([-(XF - INSERT_T), 0, 0]) pad();
-else if (part == "sim_moving_jaw") to_jaw_mesh() { moving_petg(); pad(); }
+else if (part == "sim_moving_jaw") to_jaw_mesh() { moving_body(); pad(); }
 else if (part == "fixed_jaw") fixed_jaw();
-else if (part == "moving_jaw") { moving_petg(); pad(); }
+else if (part == "moving_jaw") { moving_body(); pad(); }
 else if (part == "view_closed") {   // closed on a 4 mm shank, from the tip
   clip_view() color([0.94, 0.94, 0.92]) fixed_jaw();
   clip_view() at_angle(jaw_angle(4)) {
-    color([0.35, 0.6, 0.85]) moving_petg(); color([0.15, 0.15, 0.17]) pad();
+    color([0.35, 0.6, 0.85]) moving_body(); color([0.15, 0.15, 0.17]) pad();
   }
   color("silver") translate([axis_x(4), 0, -12]) cylinder(d = 4, h = 19, $fn = 64);
 }
 else if (part == "view_fixed") clip_view() color([0.94, 0.94, 0.92]) fixed_jaw();
 else if (part == "view_moving") {   // the pad half slid into its dovetail
-  clip_view() color([0.35, 0.6, 0.85]) moving_petg();
+  clip_view() color([0.35, 0.6, 0.85]) moving_body();
   color([0.15, 0.15, 0.17]) translate([0, 7, 0]) pad();
 }
 else if (part == "section")   // across the grip at z = 0, for checking
   projection(cut = true) for (i = [0:2]) translate([i * 45, 0, 0]) {
-    fixed_jaw(); at_angle(jaw_angle(SHANKS[i])) { moving_petg(); pad(); }
+    fixed_jaw(); at_angle(jaw_angle(SHANKS[i])) { moving_body(); pad(); }
     translate([axis_x(SHANKS[i]), 0, -1]) difference() {
       cylinder(d = SHANKS[i], h = 2); cylinder(d = SHANKS[i] - 0.3, h = 5, center = true);
     }

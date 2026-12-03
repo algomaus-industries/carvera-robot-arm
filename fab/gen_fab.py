@@ -56,6 +56,9 @@ JAW = dict(
   V_DEPTH=3.0,  # the V's apex this far behind the fixed finger's face
   V_ANGLE=90.0,  # its included angle
   FUNNEL=1.75,  # 45 deg lead-in at the V's mouth, at the fingertip
+  FUNNEL_APEX=0.75,  # the lead-in deepens the V's apex by no more than this
+  # (no shank reaches the apex), so TIP_T - V_DEPTH - 0.75 = 2.25 mm of wall
+  # stay behind the V at the fingertip, not a 0.5 mm edge
   TIP_Z=6.0,  # the fixed fingertip ends here
   TIP_Z_MOVING=4.0,  # the moving one 2 mm shorter: it swings towards the
   # collar as it opens (fab/jaws/check_jaws.py)
@@ -78,7 +81,7 @@ JAW = dict(
   PAD_HALF_W=5.0,  # moving tip half width
   PAD_T=8.0,  # moving tip thickness (stock ~8.3)
   # TPU pad in the moving tip's face: a rib across the finger (radius
-  # RIB_R, RIB_H proud of the PETG) on a base INSERT_T thick that slides
+  # RIB_R, RIB_H proud of the print) on a base INSERT_T thick that slides
   # sideways into a dovetail slot (walls DOVETAIL deg off square), so the
   # shank's drag along the finger cannot peel it out; CA glue only keeps
   # it from sliding sideways. INSERT_Z0..Z1: the slot's mouth along z.
@@ -86,7 +89,7 @@ JAW = dict(
   RIB_H=1.0,
   INSERT_T=1.6,
   INSERT_Z0=-8.0,
-  INSERT_Z1=2.0,
+  INSERT_Z1=1.5,  # leaves a 1.4 mm lip (2.3 mm at the face) up to the tip
   DOVETAIL=30.0,
   INSERT_CLEAR=0.15,
   COLLAR_CLEAR=3.0,  # fixed fingertip above the bit's collar when gripping

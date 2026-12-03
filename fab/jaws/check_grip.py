@@ -8,7 +8,7 @@ world and attaches the bit), so this works it out by hand, as statics:
 - Contact: the rib presses the shank into the 90 deg V, so each V face pushes
   back with F / (2 sin 45) = 0.71 F.
 - Axial hold (the bit sliding along the jaw): friction on the rib and both
-  V faces, mu_tpu F + mu_petg 1.41 F. Against the bit's weight, and the
+  V faces, mu_tpu F + mu_pla 1.41 F. Against the bit's weight, and the
   seat's grip on the bit when it is lifted out.
 - Tipping: a side force P at the cutter's tip, L below the rib, is held by
   the V's line contact (z = z0 .. z1 along the shank in the jaw); it lets go
@@ -41,7 +41,7 @@ STALL_NM = 30 * 9.81 / 100
 TORQUE_LIMITS = (0.3, 0.5, 1.0)
 SUGGESTED = 0.5
 MU_TPU = 0.6  # ASSUMED: TPU 95A on carbide/steel, dry
-MU_PETG = 0.3  # ASSUMED: PETG on carbide/steel, dry
+MU_PLA = 0.3  # ASSUMED: PLA on carbide/steel, dry
 CARBIDE_KG_M3 = 14500.0
 SIDE_LOAD_N = 1.0  # ASSUMED: a seat's chamfer or a neighbour nudging the cutter
 
@@ -91,7 +91,7 @@ def main():
   ok = True
   for lim in TORQUE_LIMITS:
     f = STALL_NM * lim / (lever / 1000)
-    hold = MU_TPU * f + MU_PETG * f / s
+    hold = MU_TPU * f + MU_PLA * f / s
     p_in = f * z1 / (reach + z1)
     p_across = 0.5 * f * z1 / (reach + z1)
     print(

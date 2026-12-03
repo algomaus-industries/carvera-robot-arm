@@ -13,7 +13,7 @@ build scripts turn those into the sim models' meshes.
 | :--- | :--- | :--- | :--- |
 | **Bit carousel**: 140 seats on a turning plate; an STS3215 servo turns the wanted bit to the arm | <img src="carousel/out/assembly.png" width="260" alt="Bit carousel: plywood seat plate with 140 holes on a blue printed rim, rollers and base"> | plates: xTool M2 (6 mm birch ply) or the Carvera; small parts: Bambu X1 (PETG) | [`carousel/out/`](carousel/out/) |
 | **Arm pedestal**: lifts the SO-101 to 5 cm above the grip height, overhangs the cart edge towards the Carvera | <img src="pedestal/out/pedestal.png" width="200" alt="Printed pedestal block with top lip, foot and gussets"> | Bambu X1 (PETG) | [`pedestal/out/pedestal.stl`](pedestal/out/pedestal.stl) |
-| **V-groove jaws**: the SO-101's two gripper parts with new fingertips, so a bit's shank always sits on the same line | <img src="jaws/out/assembly.png" width="240" alt="Fingertips closed on a 1/8 inch, a 4 mm and a 6 mm shank: fixed finger with a V, moving finger with a TPU pad"> | Bambu X1 (PETG; the pad TPU) | [`jaws/out/`](jaws/out/) |
+| **V-groove jaws**: the SO-101's two gripper parts with new fingertips, so a bit's shank always sits on the same line | <img src="jaws/out/assembly.png" width="240" alt="Fingertips closed on a 1/8 inch, a 4 mm and a 6 mm shank: fixed finger with a V, moving finger with a TPU pad"> | Bambu X1 (PLA; the pad TPU) | [`jaws/out/`](jaws/out/) |
 | **Rolling cart**: carries both, rolls away when the Carvera's hood is shut | <img src="cart/out/assembly.png" width="200" alt="Plywood cart on four braked casters, carousel and pedestal on top"> | table saw / track saw (18 mm birch ply, 40 × 40 mm timber) | [`cart/out/`](cart/out/) |
 
 Regenerate after changing a layout or size:
@@ -58,7 +58,7 @@ cell needs no leader arm.
 | 1 | Seeed Studio SO-ARM101 servo motor kit **Pro** (without 3D printed parts) | [openelab](https://openelab.io/a/s/products/seeed-studio-so-101-pro-servo-motor-kit-lerobot). Use the six **12 V** STS3215 (1:345), one driver board and the **12 V** supply for the follower. The six 7.4 V servos are the leader's: one of them (the 1:345) is the carousel servo below, on the 5 V supply. |
 | 1 | WowRobo 2 MP USB camera for the SO-ARM101 (32 × 32 mm UVC board, 3 m cable) | [openelab](https://openelab.io/products/wowrobo-robotics-2mp-usb-camera). Wrist camera; nothing in `move_bit` uses it yet. |
 | 1 | Wrist camera mount, PETG | TheRobotStudio's [hex-nut mount for 32 × 32 UVC modules](https://github.com/TheRobotStudio/SO-ARM100/tree/main/Optional/SO101_Wrist_Cam_Hex-Nut_Mount_32x32_UVC_Module) |
-| 9 + 2 | Printed arm parts, PETG or PLA+ | the list below |
+| 9 + 2 | Printed arm parts, PLA (PLA+ or PETG also work) | the list below |
 
 **Printed parts of the follower arm.** Nine come unchanged from
 TheRobotStudio's [`STL/SO101/Individual`](https://github.com/TheRobotStudio/SO-ARM100/tree/main/STL/SO101/Individual)
@@ -80,16 +80,19 @@ settings and a calibration gauge), the two gripper parts come from here:
 | 1 | [`jaws/out/moving_jaw_vjaw.stl`](jaws/out/moving_jaw_vjaw.stl) | moving finger, **instead of** `Moving_Jaw_SO101.stl` |
 | 1 | [`jaws/out/moving_jaw_pad_tpu.stl`](jaws/out/moving_jaw_pad_tpu.stl) | TPU (95A, external spool), wide side down; slide it into the moving finger's dovetail slot, a drop of CA glue |
 
+[`jaws/out/jaws_x1_pla.3mf`](jaws/out/jaws_x1_pla.3mf) is a Bambu Studio project with these three ready to slice for an X1 Carbon (0.4 mm nozzle): plate 1 the two PLA parts (Bambu PLA Basic, 0.2 mm layers, 4 walls, 25 % gyroid, tree supports; ~63 g, ~2.5 h), plate 2 the pad and a spare (Generic TPU, external spool; two plates because the X1 cannot mix the AMS and the external spool in one job). Set your own bed plate and filament colours.
+
 Not needed (leader arm only): `Handle_SO101`, `Trigger_SO101`,
 `Wrist_Roll_SO101`. TheRobotStudio's one-plate file
 [`Prusa_Follower_SO101.stl`](https://github.com/TheRobotStudio/SO-ARM100/tree/main/STL/SO101/Follower) fits the X1's
 bed but has the two stock gripper parts on it: delete those in the slicer
 and add the two from `jaws/out/`.
 
-**The jaws.** Both PETG files sit in the same position and orientation as
-the parts they replace, so they assemble the same way and print in the same
-orientation (on TheRobotStudio's plate both lie with the inner finger face
-up). The moving jaw's new tip then stands ~21 mm above the bed: print it
+**The jaws.** Both PLA files sit in the same position as the parts they
+replace, so they assemble the same way. Print both with the inner finger
+face up (the 3mf above has them turned that way): the gripper body then
+stands on its flat side with the V open to the top, and needs the least
+support. The moving jaw's new tip then stands ~21 mm above the bed: print it
 with supports (`jaws/check_jaws.py` gives the height). The new tip replaces
 the stock finger entirely from the dog-leg on, so nothing of the stock
 finger is left beside it. Only the last 20–35 mm of each finger differ:
@@ -102,11 +105,11 @@ finger is left beside it. Only the last 20–35 mm of each finger differ:
   off the line slides in.
 - The moving finger's tip is a dog-leg: 8 mm thick like the stock tip, but
   ~8 mm closer to the fixed finger. Its face carries a **TPU pad**
-  (`jaws/out/moving_jaw_pad_tpu.stl`, 10 × 12 × 2.6 mm, printed flat from the
+  (`jaws/out/moving_jaw_pad_tpu.stl`, 10 × 11.3 × 2.6 mm, printed flat from the
   X1's external spool): it slides sideways into a dovetail slot across the
   finger, so the shank's drag along the finger cannot peel it out (a drop
   of CA glue only stops it sliding sideways; CA alone holds TPU poorly). A rib across
-  the finger (8 mm radius, 1 mm proud of the PETG) that presses on one spot
+  the finger (8 mm radius, 1 mm proud of the print) that presses on one spot
   at mid grip at any closing angle and gives a little, which holds the bit
   against tipping better than a hard point. It closes on a 1/8" shank at
   about −0.093 rad, on 4 mm at −0.080 rad and on 6 mm at −0.048 rad of the
