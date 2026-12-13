@@ -138,7 +138,7 @@ python3 configs/carvera_so101/gen_cell_configs.py
 | `tools/atc/` | `move_bit`, the SO-101 IK, `joint_probe`. |
 | `fab/` | Print, laser and CNC files, BOM and assembly for the carousel, pedestal and cart. |
 | `tools/`, `src/`, `tests/` | The OMTS application, skills, diagnostic tools and tests this project builds on. |
-| `docs/` | [OMTS documentation](docs/OMTS.md), [architecture](docs/ARCHITECTURE.md), [workshop guide](docs/WORKSHOP.md). |
+| `docs/` | [OMTS documentation](docs/OMTS.md), [architecture](docs/ARCHITECTURE.md), [workshop guide](docs/WORKSHOP.md), [XLeRobot build](docs/XLEROBOT.md). |
 
 ## Origins and licences
 
