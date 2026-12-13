@@ -5,3 +5,4 @@ MODULE.bazel.lock
 logs/
 models/so101/official_meshes/
 __pycache__/
+fab/xlerobot/upstream/

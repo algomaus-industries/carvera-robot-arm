@@ -21,7 +21,7 @@ repository has no SO-101 hardware driver yet.
 | Head camera | Intel RealSense D435i | Orbbec Gemini 336 | Infrared-pass filter gives fewer false depth readings on glossy floors |
 | Computer | Raspberry Pi 5 or Jetson | Raspberry Pi 5, 8 GB; heavy inference on a desktop PC over Wi-Fi | Already owned |
 | Control | Teleoperation, learned policies | The same, plus Claude Code calling robot skills through an MCP server | See "Control" below |
-| Grippers | Rigid printed jaws | Flexible grippers | Forgive the arm's few millimetres of slop |
+| Grippers | Printed TPU fin-ray fingers (`hardware/SO101_soft_fin.stl`), or the rigid SO-101 jaws | Bought flexible grippers | Forgive the arm's few millimetres of slop |
 
 ## Parts
 
@@ -45,16 +45,43 @@ repository has no SO-101 hardware driver yet.
 
 ## Wheels
 
-The wheel connector is in `hardware/XLeRobot_0_4_0_extra.stl` upstream: two
-60 mm discs that clamp the wheel hub, with 5 slots 72° apart and about 4 mm
-wide, and a 30 mm boss for the 6706-2RS bearing. The wheel must therefore have
-5 spokes; 8-spoke wheels do not fit.
+Upstream holds each driven wheel between two printed 60 mm discs
+(`hardware/step/XLeRobot_040/XLeRobot040_dualwheelbase.step`, also in
+`hardware/XLeRobot_0_4_0_extra.stl`). Measured on the STEP file:
 
-The wheels we bought are sold as "5 inch" but measure 11.7 cm. Set the wheel
-radius in the base configuration to about 58.5 mm and correct it after
-measuring. The wheels come on an aluminium tube; remove them from it.
+| Feature | Size |
+| --- | --- |
+| Slots for the spokes | 5, every 72°, 4.0 mm wide, open to the rim |
+| Centre pocket for the hub | 30.0 mm across |
+| Depth of slots and pocket | 10 mm in each disc |
+| Clamp screws | 5x M3 on a 50.8 mm circle, between the slots |
+| Outer disc | Counterbore 7 mm, 6 mm of plastic under the screw head |
+| Servo-side disc | M3 nut pockets starting 4 mm below the wheel face |
+| Servo horn | 4 screws on a 14 mm circle |
 
-Open: the screw sizes for the clamp. The upstream dual-wheel page is unfinished.
+So the wheel needs 5 spokes no thicker than 4 mm near the hub and a hub no
+wider than 30 mm. 8-spoke wheels do not fit.
+
+The wheels we bought are sold as "5 inch" but measure 11.7 cm. They look like
+the wheel upstream used, but that is not confirmed until they arrive.
+
+1. Print `fab/xlerobot/out/wheel_fit_gauge.stl` (floor down, a few minutes)
+   and press it onto the wheel's hub.
+2. If it fits, print upstream's discs unchanged.
+3. If not, measure the spoke thickness and the hub, then run
+   `SLOT_W=<mm> HUB_D=<mm> FreeCADCmd fab/xlerobot/wheel_clamp.py`. It cuts
+   upstream's two discs wider and writes them to `fab/xlerobot/out/`.
+
+Clamp screw length is the gap between the two discs once they sit on the
+wheel, plus 13 to 17 mm. Measure the gap before buying screws; with a 31 mm
+wide wheel it can call for M3x25 to M3x40.
+
+The wheels come on an aluminium tube; remove them from it. Each connector
+also takes one 6706-2RS bearing.
+
+In `config_xlerobot_2wheels.py` upstream defaults to `wheel_radius = 0.05` and
+`wheelbase = 0.25`. Set the radius to about 0.0585 and measure both on the
+finished base.
 
 ## Servo buses
 
@@ -62,8 +89,8 @@ Servo cables are Molex 5264, 3 pins. JR/Futaba and JST-XH cables do not fit.
 
 | Board | Servos |
 | --- | --- |
-| A | Arm 1 (6), head pan and tilt (2) |
-| B | Arm 2 (6), left and right wheel (2) |
+| A (`port1`) | Arm 1 (6), head pan and tilt (2) |
+| B (`port2`) | Arm 2 (6), left wheel (ID 9), right wheel (ID 10) |
 
 The leader arms keep their own boards and stay off the cart.
 
@@ -93,8 +120,15 @@ the battery's USB-A port.
 ## Cameras
 
 - Head: Orbbec Gemini 336 on the hub's USB 3 side. Depth works from 0.10 m;
-  the field of view is about 90° x 65°. Upstream ships a head mount for the
-  D435 only (`Gimbal_mesh_all_d435.stl`); the camera plate needs adapting.
+  the field of view is about 90° x 65°.
+- Head mount: print upstream's D435 gimbal unchanged
+  (`hardware/camera_connector/Gimbal_mesh_all_d435.stl`). Its camera plate
+  has two M3 holes 45 mm apart, which is also the Gemini 336's rear hole
+  pattern (Orbbec's drawing: 45.00 ± 0.30 mm). The plate is flat with nothing
+  in front of it, so the Gemini's 5 mm deeper body is no problem.
+- Camera screws: **M3x6**. The plate is 4 mm thick under the screw head and
+  the camera's threads are only 3.0 mm deep, so M3x8 bottoms out in the
+  housing. Tighten to 0.4 N·m at most.
 - Wrists: the kits' RGB modules. Their cables end in USB-A plugs (to be
   confirmed on the second kit), so both go straight into the hub.
 
@@ -122,8 +156,8 @@ planned addition if navigating by camera alone proves too blind to the sides.
 ## Open points
 
 - USB-C 12 V output of the battery (see "Power").
-- Wheel clamp screw sizes.
-- Camera plate for the Gemini 336.
+- Whether the bought wheels fit upstream's clamp (print the gauge).
+- Wheel clamp screw length (depends on the wheel's width).
 - Orbbec SDK on the Raspberry Pi 5.
 - Whether the flexible grippers fit the SO-101 gripper servo mount.
 - Whether the PS100 box includes an MC4 to XT60 cable.
